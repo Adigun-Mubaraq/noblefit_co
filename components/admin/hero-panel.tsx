@@ -6,9 +6,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
+import { Button } from "@/components/ui/button"
+import { Save } from "lucide-react"
 
 export function HeroPanel() {
-  const { hero, setHero } = useStore()
+  const { hero, setHero, saveToStorage } = useStore()
 
   function update(data: Partial<typeof hero>) {
     setHero({ ...hero, ...data })
@@ -16,8 +18,16 @@ export function HeroPanel() {
 
   return (
     <div>
-      <h2 className="font-serif text-xl text-cream">Hero Section</h2>
-      <p className="text-sm text-muted-foreground">Manage the hero banner, headline, CTAs, and urgency text.</p>
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-serif text-xl text-cream">Hero Section</h2>
+          <p className="text-sm text-muted-foreground">Manage the hero banner, headline, CTAs, and urgency text.</p>
+        </div>
+        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+          <Save className="mr-2 size-4" />
+          Save Changes
+        </Button>
+      </div>
 
       <div className="mt-6 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">

@@ -4,9 +4,11 @@ import { useStore } from "@/lib/store"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button"
+import { Save } from "lucide-react"
 
 export function FooterPanel() {
-  const { footer, setFooter } = useStore()
+  const { footer, setFooter, saveToStorage } = useStore()
 
   function update(data: Partial<typeof footer>) {
     setFooter({ ...footer, ...data })
@@ -19,8 +21,16 @@ export function FooterPanel() {
 
   return (
     <div>
-      <h2 className="font-serif text-xl text-cream">Footer & Content</h2>
-      <p className="text-sm text-muted-foreground">Edit footer text, links, and contact details.</p>
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-serif text-xl text-cream">Footer & Content</h2>
+          <p className="text-sm text-muted-foreground">Edit footer text, links, and contact details.</p>
+        </div>
+        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+          <Save className="mr-2 size-4" />
+          Save Changes
+        </Button>
+      </div>
 
       <div className="mt-6 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">

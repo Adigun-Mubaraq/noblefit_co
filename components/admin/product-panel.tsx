@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Plus, Pencil, Trash2, Search, ArrowUpDown } from "lucide-react"
+import { Plus, Pencil, Trash2, Search, ArrowUpDown, Save } from "lucide-react"
 
 const BADGE_OPTIONS: BadgeType[] = ["Best Seller", "Limited", "Only 3 Left", "New Drop"]
 const CATEGORY_OPTIONS: Category[] = ["Sneakers", "Dress", "Limited Drop"]
@@ -120,6 +120,10 @@ export function ProductPanel() {
           <p className="text-sm text-muted-foreground">{store.products.length} products total</p>
         </div>
         <div className="flex items-center gap-3">
+          <Button onClick={store.saveToStorage} variant="outline" className="rounded-none border-border text-cream hover:bg-secondary">
+            <Save className="mr-2 size-4" />
+            Save All
+          </Button>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input

@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, type ReactNode } from "react"
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export type BadgeType = "Best Seller" | "Limited" | "Only 3 Left" | "New Drop"
@@ -151,6 +151,7 @@ export interface SiteStore {
   setPromo: (settings: PromoSettings) => void
   setTrust: (settings: TrustSettings) => void
   setFooter: (settings: FooterSettings) => void
+  saveToStorage: () => void
 }
 
 // ─── Default Data ────────────────────────────────────────────────────────────
@@ -467,6 +468,8 @@ const defaultFooter: FooterSettings = {
 // ─── Context ─────────────────────────────────────────────────────────────────
 const StoreContext = createContext<SiteStore | null>(null)
 
+const STORAGE_KEY = "lagos_site_store"
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(defaultProducts)
   const [hero, setHero] = useState<HeroSettings>(defaultHero)
@@ -478,6 +481,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [promo, setPromo] = useState<PromoSettings>(defaultPromo)
   const [trust, setTrust] = useState<TrustSettings>(defaultTrust)
   const [footer, setFooter] = useState<FooterSettings>(defaultFooter)
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved) {
+      try {
+        const data = JSON.parse(saved)
+        if (data.products) setProducts(data.products)
+        if (data.hero) setHero(data.hero)
+        if (data.brandStory) setBrandStory(data.brandStory)
+        if (data.featuredDrop) setFeaturedDrop(data.featuredDrop)
+        if (data.shop) setShop(data.shop)
+        if (data.urgency) setUrgency(data.urgency)
+        if (data.socialProof) setSocialProof(data.socialProof)
+        if (data.promo) setPromo(data.promo)
+        if (data.trust) setTrust(data.trust)
+        if (data.footer) setFooter(data.footer)
+      } catch (e) {
+        console.error("Failed to load store from localStorage", e)
+      }
+    }
+  }, [])
+
+  function saveToStorage() {
+    const data = {
+      products, hero, brandStory, featuredDrop, shop, urgency, socialProof, promo, trust, footer
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+  }
 
   function updateProduct(id: string, data: Partial<Product>) {
     setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...data } : p)))
@@ -497,6 +529,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         products, hero, brandStory, featuredDrop, shop, urgency, socialProof, promo, trust, footer,
         setProducts, updateProduct, addProduct, deleteProduct,
         setHero, setBrandStory, setFeaturedDrop, setShop, setUrgency, setSocialProof, setPromo, setTrust, setFooter,
+        saveToStorage,
       }}
     >
       {children}

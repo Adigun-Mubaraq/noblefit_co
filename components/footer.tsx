@@ -1,13 +1,11 @@
-import { Instagram } from "lucide-react"
+"use client"
 
-const quickLinks = [
-  { label: "Shop", href: "#shop" },
-  { label: "Collection", href: "#collection" },
-  { label: "About", href: "#about" },
-  { label: "Testimonials", href: "#testimonials" },
-]
+import { Instagram } from "lucide-react"
+import { useStore } from "@/lib/store"
 
 export function Footer() {
+  const { footer } = useStore()
+
   return (
     <footer className="border-t border-border bg-off-black py-16">
       <div className="mx-auto max-w-7xl px-6">
@@ -18,8 +16,7 @@ export function Footer() {
               LAGOS
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-cream/40">
-              Premium men&apos;s footwear crafted for presence. Based in Lagos,
-              delivered nationwide.
+              {footer.tagline}
             </p>
           </div>
 
@@ -29,7 +26,7 @@ export function Footer() {
               Quick Links
             </h3>
             <nav className="flex flex-col gap-3">
-              {quickLinks.map((link) => (
+              {footer.quickLinks.map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
@@ -47,15 +44,15 @@ export function Footer() {
               Contact
             </h3>
             <div className="flex flex-col gap-3 text-sm text-cream/40">
-              <span>hello@lagosshoes.com</span>
-              <span>+234 800 123 4567</span>
+              <span>{footer.email}</span>
+              <span>{footer.phone}</span>
               <a
-                href="#"
+                href={footer.instagramUrl}
                 className="inline-flex items-center gap-2 text-cream/40 transition-colors hover:text-cream"
                 aria-label="Instagram"
               >
                 <Instagram className="size-4" />
-                @lagosshoes
+                {footer.instagramHandle}
               </a>
             </div>
           </div>

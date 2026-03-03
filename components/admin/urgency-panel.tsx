@@ -4,9 +4,11 @@ import { useStore } from "@/lib/store"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { Button } from "@/components/ui/button"
+import { Save } from "lucide-react"
 
 export function UrgencyPanel() {
-  const { urgency, setUrgency } = useStore()
+  const { urgency, setUrgency, saveToStorage } = useStore()
 
   function update(data: Partial<typeof urgency>) {
     setUrgency({ ...urgency, ...data })
@@ -14,8 +16,16 @@ export function UrgencyPanel() {
 
   return (
     <div>
-      <h2 className="font-serif text-xl text-cream">Urgency & Scarcity</h2>
-      <p className="text-sm text-muted-foreground">Control stock warnings, badges, and urgency messaging across the site.</p>
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-serif text-xl text-cream">Urgency & Scarcity</h2>
+          <p className="text-sm text-muted-foreground">Control stock warnings, badges, and urgency messaging across the site.</p>
+        </div>
+        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+          <Save className="mr-2 size-4" />
+          Save Changes
+        </Button>
+      </div>
 
       <div className="mt-6 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">

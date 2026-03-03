@@ -1,18 +1,22 @@
 "use client"
 
 import { useCountdown } from "@/hooks/use-countdown"
+import { useStore } from "@/lib/store"
 
 export function PromoBandSection() {
-  const countdown = useCountdown(47)
+  const { promo } = useStore()
+  const countdown = useCountdown(promo.countdownHours)
+
+  if (!promo.enabled) return null
 
   return (
     <section className="bg-warm-brown py-16 lg:py-20">
       <div className="mx-auto max-w-4xl px-6 text-center">
         <p className="text-xs tracking-[0.3em] text-cream/50 uppercase">
-          Exclusive Offer
+          {promo.subtext}
         </p>
         <h2 className="mt-4 font-serif text-3xl text-cream md:text-4xl lg:text-5xl text-balance">
-          Weekend Private Sale Ends In
+          {promo.headline}
         </h2>
 
         {/* Countdown */}
@@ -34,10 +38,10 @@ export function PromoBandSection() {
         </div>
 
         <a
-          href="#shop"
+          href={promo.ctaUrl}
           className="mt-10 inline-flex h-12 items-center bg-cream px-10 text-sm font-medium tracking-widest text-off-black uppercase transition-all hover:bg-gold"
         >
-          Claim Your Pair Now
+          {promo.ctaText}
         </a>
       </div>
     </section>

@@ -8,10 +8,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Star, Plus, Pencil, Trash2 } from "lucide-react"
+import { Star, Plus, Pencil, Trash2, Save } from "lucide-react"
 
 export function SocialProofPanel() {
-  const { socialProof, setSocialProof } = useStore()
+  const { socialProof, setSocialProof, saveToStorage } = useStore()
   const [editTest, setEditTest] = useState<Testimonial | null>(null)
   const [isNewTest, setIsNewTest] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -53,8 +53,16 @@ export function SocialProofPanel() {
 
   return (
     <div>
-      <h2 className="font-serif text-xl text-cream">Social Proof & Testimonials</h2>
-      <p className="text-sm text-muted-foreground">Manage testimonials, counters, and section visibility.</p>
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-serif text-xl text-cream">Social Proof & Testimonials</h2>
+          <p className="text-sm text-muted-foreground">Manage testimonials, counters, and section visibility.</p>
+        </div>
+        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+          <Save className="mr-2 size-4" />
+          Save Changes
+        </Button>
+      </div>
 
       <div className="mt-6 flex flex-col gap-5">
         <div className="flex items-center gap-3">

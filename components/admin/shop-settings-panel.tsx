@@ -6,11 +6,11 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { Plus, X } from "lucide-react"
+import { Plus, X, Save } from "lucide-react"
 import { useState } from "react"
 
 export function ShopSettingsPanel() {
-  const { shop, setShop } = useStore()
+  const { shop, setShop, saveToStorage } = useStore()
   const [newCategory, setNewCategory] = useState("")
   const [newSize, setNewSize] = useState("")
 
@@ -43,8 +43,16 @@ export function ShopSettingsPanel() {
 
   return (
     <div>
-      <h2 className="font-serif text-xl text-cream">Shop Settings</h2>
-      <p className="text-sm text-muted-foreground">Configure categories, sizes, sorting, and pagination.</p>
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-serif text-xl text-cream">Shop Settings</h2>
+          <p className="text-sm text-muted-foreground">Configure categories, sizes, sorting, and pagination.</p>
+        </div>
+        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+          <Save className="mr-2 size-4" />
+          Save Changes
+        </Button>
+      </div>
 
       <div className="mt-6 flex flex-col gap-5">
         <div className="flex items-center gap-3">

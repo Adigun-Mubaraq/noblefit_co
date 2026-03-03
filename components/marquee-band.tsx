@@ -1,6 +1,10 @@
+"use client"
+
+import { useStore } from "@/lib/store"
+
 export function MarqueeBand() {
-  const text =
-    "PREMIUM FOOTWEAR \u00A0\u00A0//\u00A0\u00A0 CRAFTED IN LAGOS \u00A0\u00A0//\u00A0\u00A0 LIMITED DROPS \u00A0\u00A0//\u00A0\u00A0 NATIONWIDE DELIVERY \u00A0\u00A0//\u00A0\u00A0 "
+  const { urgency } = useStore()
+  const text = `${urgency.globalUrgencyMessage} \u00A0\u00A0//\u00A0\u00A0 PREMIUM FOOTWEAR \u00A0\u00A0//\u00A0\u00A0 CRAFTED IN LAGOS \u00A0\u00A0//\u00A0\u00A0 `
 
   return (
     <div className="overflow-hidden border-y border-gold/20 bg-off-black py-4">

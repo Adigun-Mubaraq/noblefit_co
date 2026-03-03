@@ -4,9 +4,11 @@ import { useStore, type TrustItem } from "@/lib/store"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { Button } from "@/components/ui/button"
+import { Save } from "lucide-react"
 
 export function TrustPanel() {
-  const { trust, setTrust } = useStore()
+  const { trust, setTrust, saveToStorage } = useStore()
 
   function update(data: Partial<typeof trust>) {
     setTrust({ ...trust, ...data })
@@ -19,8 +21,16 @@ export function TrustPanel() {
 
   return (
     <div>
-      <h2 className="font-serif text-xl text-cream">Trust & Guarantee</h2>
-      <p className="text-sm text-muted-foreground">Edit guarantee statements and toggle visibility.</p>
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-serif text-xl text-cream">Trust & Guarantee</h2>
+          <p className="text-sm text-muted-foreground">Edit guarantee statements and toggle visibility.</p>
+        </div>
+        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+          <Save className="mr-2 size-4" />
+          Save Changes
+        </Button>
+      </div>
 
       <div className="mt-6 flex flex-col gap-5">
         <div className="flex items-center gap-3">

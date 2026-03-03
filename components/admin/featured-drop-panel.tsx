@@ -6,9 +6,11 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Save } from "lucide-react"
 
 export function FeaturedDropPanel() {
-  const { featuredDrop, setFeaturedDrop, products } = useStore()
+  const { featuredDrop, setFeaturedDrop, products, saveToStorage } = useStore()
 
   function update(data: Partial<typeof featuredDrop>) {
     setFeaturedDrop({ ...featuredDrop, ...data })
@@ -23,8 +25,16 @@ export function FeaturedDropPanel() {
 
   return (
     <div>
-      <h2 className="font-serif text-xl text-cream">Featured Drop</h2>
-      <p className="text-sm text-muted-foreground">Select featured products and configure the countdown timer.</p>
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-serif text-xl text-cream">Featured Drop</h2>
+          <p className="text-sm text-muted-foreground">Select featured products and configure the countdown timer.</p>
+        </div>
+        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+          <Save className="mr-2 size-4" />
+          Save Changes
+        </Button>
+      </div>
 
       <div className="mt-6 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
