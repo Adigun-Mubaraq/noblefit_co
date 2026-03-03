@@ -125,6 +125,16 @@ export interface FooterSettings {
   termsUrl: string
 }
 
+export interface CartItem {
+  id: string
+  productId: string
+  name: string
+  price: number
+  image: string
+  size: number
+  quantity: number
+}
+
 export interface SiteStore {
   products: Product[]
   hero: HeroSettings
@@ -136,6 +146,7 @@ export interface SiteStore {
   promo: PromoSettings
   trust: TrustSettings
   footer: FooterSettings
+  cart: CartItem[]
 
   // Mutators
   setProducts: (products: Product[]) => void
@@ -152,6 +163,12 @@ export interface SiteStore {
   setTrust: (settings: TrustSettings) => void
   setFooter: (settings: FooterSettings) => void
   saveToCloud: (type: string, data: any) => Promise<void>
+
+  // Cart Mutators
+  addToCart: (item: Omit<CartItem, "id">) => void
+  removeFromCart: (id: string) => void
+  updateCartQuantity: (id: string, quantity: number) => void
+  clearCart: () => void
 }
 
 // ─── Default Data ────────────────────────────────────────────────────────────
@@ -479,6 +496,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [promo, setPromo] = useState<PromoSettings>(defaultPromo)
   const [trust, setTrust] = useState<TrustSettings>(defaultTrust)
   const [footer, setFooter] = useState<FooterSettings>(defaultFooter)
+  const [cart, setCart] = useState<CartItem[]>([])
 
   // 1. GLOBAL HYDRATION: Fetch from Cloud on load
   useEffect(() => {
@@ -502,7 +520,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     }
     hydrate()
+
+    // Load cart from local storage
+    const savedCart = localStorage.getItem("lagos_cart")
+    if (savedCart) {
+      try {
+        setCart(JSON.parse(savedCart))
+      } catch (e) {
+        console.error("Failed to load cart from local storage", e)
+      }
+    }
   }, [])
+
+  // Persist cart to local storage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("lagos_cart", JSON.stringify(cart))
+  }, [cart])
 
   // 2. GLOBAL SAVE: Send to API
   async function saveToCloud(type: string, data: any) {
@@ -535,13 +568,44 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setProducts((prev) => prev.filter((p) => p.id !== id))
   }
 
+  function addToCart(item: Omit<CartItem, "id">) {
+    setCart((prev) => {
+      const existing = prev.find((i) => i.productId === item.productId && i.size === item.size)
+      if (existing) {
+        return prev.map((i) =>
+          i.productId === item.productId && i.size === item.size
+            ? { ...i, quantity: i.quantity + item.quantity }
+            : i
+        )
+      }
+      return [...prev, { ...item, id: Math.random().toString(36).substr(2, 9) }]
+    })
+  }
+
+  function removeFromCart(id: string) {
+    setCart((prev) => prev.filter((i) => i.id !== id))
+  }
+
+  function updateCartQuantity(id: string, quantity: number) {
+    if (quantity <= 0) {
+      removeFromCart(id)
+      return
+    }
+    setCart((prev) => prev.map((i) => (i.id === id ? { ...i, quantity } : i)))
+  }
+
+  function clearCart() {
+    setCart([])
+  }
+
   return (
     <StoreContext.Provider
       value={{
-        products, hero, brandStory, featuredDrop, shop, urgency, socialProof, promo, trust, footer,
+        products, hero, brandStory, featuredDrop, shop, urgency, socialProof, promo, trust, footer, cart,
         setProducts, updateProduct, addProduct, deleteProduct,
         setHero, setBrandStory, setFeaturedDrop, setShop, setUrgency, setSocialProof, setPromo, setTrust, setFooter,
         saveToCloud,
+        addToCart, removeFromCart, updateCartQuantity, clearCart
       }}
     >
       {children}

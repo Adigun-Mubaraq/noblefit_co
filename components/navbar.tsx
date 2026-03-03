@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Menu, X, ShoppingBag } from "lucide-react"
+import { Menu, X } from "lucide-react"
+import { CartSheet } from "./cart-sheet"
 
 const navLinks = [
   { label: "Collection", href: "#collection" },
@@ -31,22 +32,20 @@ export function Navbar() {
               {link.label}
             </a>
           ))}
-          <button
-            className="relative text-cream transition-colors hover:text-gold"
-            aria-label="Shopping bag"
-          >
-            <ShoppingBag className="size-5" />
-          </button>
+          <CartSheet />
         </div>
 
         {/* Mobile toggle */}
-        <button
-          className="text-cream md:hidden"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-        >
-          {mobileOpen ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
+        <div className="flex items-center gap-4 md:hidden">
+          <CartSheet />
+          <button
+            className="text-cream"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile nav */}

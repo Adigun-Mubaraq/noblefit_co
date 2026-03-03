@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { type Product, formatPrice } from "@/lib/store"
+import { type Product, formatPrice, useStore } from "@/lib/store"
 import {
   Dialog,
   DialogContent,
@@ -22,8 +22,25 @@ interface ProductModalProps {
 export function ProductModal({ product, open, onOpenChange }: ProductModalProps) {
   const [selectedSize, setSelectedSize] = useState<number | null>(null)
   const [showSpecs, setShowSpecs] = useState(false)
+  const { addToCart } = useStore()
 
   if (!product) return null
+
+  const handleAddToCart = () => {
+    if (!selectedSize) {
+      alert("Please select a size first.")
+      return
+    }
+    addToCart({
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.images[0],
+      size: selectedSize,
+      quantity: 1
+    })
+    onOpenChange(false)
+  }
 
   const discount = Math.round(
     ((product.oldPrice - product.price) / product.oldPrice) * 100
@@ -84,7 +101,10 @@ export function ProductModal({ product, open, onOpenChange }: ProductModalProps)
               </div>
             </div>
 
-            <button className="mt-6 flex h-12 w-full items-center justify-center bg-gold text-sm font-medium tracking-widest text-off-black uppercase transition-all hover:bg-cream">
+            <button 
+              onClick={handleAddToCart}
+              className="mt-6 flex h-12 w-full items-center justify-center bg-gold text-sm font-medium tracking-widest text-off-black uppercase transition-all hover:bg-cream"
+            >
               Add to Cart
             </button>
 
