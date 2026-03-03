@@ -13,9 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Plus, Pencil, Trash2, Search, ArrowUpDown, Save } from "lucide-react"
+import { ImageUpload } from "./image-upload"
+import { toast } from "sonner"
 
 const BADGE_OPTIONS: BadgeType[] = ["Best Seller", "Limited", "Only 3 Left", "New Drop"]
-const CATEGORY_OPTIONS: Category[] = ["Sneakers", "Dress", "Limited Drop"]
+const CATEGORY_OPTIONS: Category[] = ["Footwear"]
 const ALL_SIZES = [38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
 
 function emptyProduct(): Product {
@@ -23,7 +25,7 @@ function emptyProduct(): Product {
     id: String(Date.now()),
     name: "",
     emotionalTagline: "",
-    category: "Sneakers",
+    category: "Footwear",
     description: "",
     price: 0,
     oldPrice: 0,
@@ -31,7 +33,7 @@ function emptyProduct(): Product {
     sizes: [40, 41, 42, 43, 44, 45],
     sizeStock: [40, 41, 42, 43, 44, 45].map((s) => ({ size: s, stock: 0 })),
     badgeType: "New Drop",
-    images: ["/images/shoe-1.jpg"],
+    images: [],
     specs: [],
     featured: false,
     sortOrder: 99,
@@ -47,15 +49,25 @@ export function ProductPanel() {
   const [sortField, setSortField] = useState<"name" | "price" | "stockCount" | "sortOrder">("sortOrder")
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
   const [specsText, setSpecsText] = useState("")
+  const [isSaving, setIsSaving] = useState(false)
+  const [isSavingAll, setIsSavingAll] = useState(false)
+  const [page, setPage] = useState(1)
+  const itemsPerPage = 10
 
-  const filteredProducts = store.products
-    .filter((p) => p.name.toLowerCase().includes(search.toLowerCase()) || p.category.toLowerCase().includes(search.toLowerCase()))
+  const allFilteredProducts = store.products
+    .filter((p) => {
+      if (!p || !p.name || !p.category) return false
+      return p.name.toLowerCase().includes(search.toLowerCase()) || p.category.toLowerCase().includes(search.toLowerCase())
+    })
     .sort((a, b) => {
       const av = a[sortField]
       const bv = b[sortField]
       if (typeof av === "string" && typeof bv === "string") return sortDir === "asc" ? av.localeCompare(bv) : bv.localeCompare(av)
       return sortDir === "asc" ? (av as number) - (bv as number) : (bv as number) - (av as number)
     })
+
+  const totalPages = Math.ceil(allFilteredProducts.length / itemsPerPage)
+  const filteredProducts = allFilteredProducts.slice((page - 1) * itemsPerPage, page * itemsPerPage)
 
   function openCreate() {
     const np = emptyProduct()
@@ -72,16 +84,49 @@ export function ProductPanel() {
     setDialogOpen(true)
   }
 
-  function handleSave() {
+  async function handleSave() {
     if (!editProduct) return
+
+    // Critical Info Validation
+    const errors: string[] = []
+    if (!editProduct.name) errors.push("Product Name")
+    if (!editProduct.price || editProduct.price <= 0) errors.push("Price (must be greater than 0)")
+    if (!editProduct.images || editProduct.images.length === 0 || !editProduct.images[0]) errors.push("Product Image")
+    if (!editProduct.sizes || editProduct.sizes.length === 0) errors.push("At least one size")
+    if (!editProduct.description) errors.push("Description")
+    if (editProduct.oldPrice > 0 && editProduct.oldPrice <= editProduct.price) {
+      errors.push("Old Price (must be greater than Current Price to show a discount)")
+    }
+
+    if (errors.length > 0) {
+      toast.error(`Please fix: ${errors.join(", ")}`)
+      return
+    }
+
+    setIsSaving(true)
     const updated = { ...editProduct, specs: specsText.split("\n").filter(Boolean) }
+
     if (isNew) {
-      store.addProduct(updated)
+      try {
+        const response = await fetch("/api/products", {
+          method: "POST",
+          body: JSON.stringify(updated),
+        });
+        const newProduct = await response.json();
+        store.addProduct(newProduct[0]);
+        toast.success("Product created successfully!")
+      } catch (error) {
+        console.error("Failed to create product:", error);
+        toast.error("Failed to create product. Please try again.");
+      }
     } else {
       store.updateProduct(updated.id, updated)
+      toast.success("Product updated successfully!")
     }
+
     setDialogOpen(false)
     setEditProduct(null)
+    setIsSaving(false)
   }
 
   function handleDelete(id: string) {
@@ -112,6 +157,15 @@ export function ProductPanel() {
     setEditProduct({ ...editProduct, sizeStock, stockCount: totalStock })
   }
 
+  async function handleSaveAll() {
+    setIsSavingAll(true)
+    try {
+      await store.saveToCloud('products', store.products)
+    } finally {
+      setIsSavingAll(false)
+    }
+  }
+
   return (
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -120,9 +174,23 @@ export function ProductPanel() {
           <p className="text-sm text-muted-foreground">{store.products.length} products total</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button onClick={() => store.saveToCloud('products', store.products)} variant="outline" className="rounded-none border-border text-cream hover:bg-secondary">
-            <Save className="mr-2 size-4" />
-            Save All
+          <Button 
+            onClick={handleSaveAll} 
+            disabled={isSavingAll}
+            variant="outline" 
+            className="rounded-none border-border text-cream hover:bg-secondary min-w-[120px]"
+          >
+            {isSavingAll ? (
+              <span className="flex items-center gap-2">
+                <div className="size-3 animate-spin rounded-full border-2 border-gold border-t-transparent" />
+                Saving...
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">
+                <Save className="size-4" />
+                Save All
+              </span>
+            )}
           </Button>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -180,7 +248,7 @@ export function ProductPanel() {
                   <span className="text-xs text-cream/60">{product.category}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline" className="rounded-none text-[10px] border-gold/30 text-gold">
+                  <Badge variant="outline" className="rounded-none text-[10px] border-gold/30 text-gold w-fit">
                     {product.badgeType}
                   </Badge>
                 </TableCell>
@@ -212,6 +280,37 @@ export function ProductPanel() {
         </Table>
       </div>
 
+      {totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-between border border-border p-3 bg-off-black">
+          <p className="text-xs text-muted-foreground">
+            Showing <span className="text-cream">{filteredProducts.length}</span> of <span className="text-cream">{allFilteredProducts.length}</span> products
+          </p>
+          <div className="flex items-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="rounded-none border-border text-xs text-cream hover:bg-secondary h-8"
+            >
+              Previous
+            </Button>
+            <span className="text-xs text-cream/40 tracking-widest">
+              PAGE <span className="text-gold font-bold">{page}</span> / {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="rounded-none border-border text-xs text-cream hover:bg-secondary h-8"
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Edit / Create Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-none border-border bg-charcoal text-cream">
@@ -237,12 +336,8 @@ export function ProductPanel() {
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs text-cream/60 uppercase tracking-wider">Category</Label>
-                  <Select value={editProduct.category} onValueChange={(v) => setEditProduct({ ...editProduct, category: v as Category })}>
-                    <SelectTrigger className="rounded-none border-border bg-off-black text-cream"><SelectValue /></SelectTrigger>
-                    <SelectContent className="rounded-none border-border bg-charcoal text-cream">
-                      {CATEGORY_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                  <Input value="Footwear" disabled className="rounded-none border-border bg-off-black/50 text-cream/50 cursor-not-allowed" />
+                  <p className="text-[10px] text-muted-foreground">Default category for all products.</p>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs text-cream/60 uppercase tracking-wider">Badge</Label>
@@ -276,13 +371,11 @@ export function ProductPanel() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs text-cream/60 uppercase tracking-wider">Image URL</Label>
-                <Input value={editProduct.images[0] || ""} onChange={(e) => setEditProduct({ ...editProduct, images: [e.target.value] })} className="rounded-none border-border bg-off-black text-cream" />
-                {editProduct.images[0] && (
-                  <div className="relative mt-2 h-24 w-24 overflow-hidden border border-border">
-                    <Image src={editProduct.images[0]} alt="Preview" fill className="object-cover" />
-                  </div>
-                )}
+                <Label className="text-xs text-cream/60 uppercase tracking-wider">Product Image</Label>
+                <ImageUpload
+                  value={editProduct.images[0] || ""}
+                  onChange={(url) => setEditProduct({ ...editProduct, images: [url] })}
+                />
               </div>
 
               {/* Sizes + per-size stock */}
@@ -334,8 +427,8 @@ export function ProductPanel() {
 
               <div className="flex justify-end gap-3 pt-2">
                 <Button variant="outline" onClick={() => setDialogOpen(false)} className="rounded-none border-border text-cream hover:bg-secondary">Cancel</Button>
-                <Button onClick={handleSave} className="rounded-none bg-gold text-off-black hover:bg-cream">
-                  {isNew ? "Create Product" : "Save Changes"}
+                <Button onClick={handleSave} className="rounded-none bg-gold text-off-black hover:bg-cream" disabled={isSaving}>
+                  {isSaving ? "Saving..." : (isNew ? "Create Product" : "Save Changes")}
                 </Button>
               </div>
             </div>

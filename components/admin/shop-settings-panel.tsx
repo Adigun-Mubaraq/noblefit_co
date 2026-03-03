@@ -7,25 +7,49 @@ import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Plus, X, Save } from "lucide-react"
+import { toast } from "sonner"
 import { useState } from "react"
 
 export function ShopSettingsPanel() {
   const { shop, setShop, saveToCloud } = useStore()
   const [newCategory, setNewCategory] = useState("")
   const [newSize, setNewSize] = useState("")
+  const [isSaving, setIsSaving] = useState(false)
 
   function update(data: Partial<typeof shop>) {
     setShop({ ...shop, ...data })
   }
 
-  function addCategory() {
-    if (newCategory.trim() && !shop.categories.includes(newCategory.trim())) {
-      update({ categories: [...shop.categories, newCategory.trim()] })
-      setNewCategory("")
+  async function handleSave() {
+    setIsSaving(true)
+    try {
+      await saveToCloud('shopSettings', shop)
+    } finally {
+      setIsSaving(false)
     }
   }
 
+  function addCategory() {
+    if (!newCategory.trim()) return
+    // Force category to be Footwear if user tries to add anything else
+    if (newCategory.trim() !== "Footwear") {
+      toast.error("Categories are currently limited to 'Footwear' only.")
+      setNewCategory("")
+      return
+    }
+    if (shop.categories.includes("Footwear")) {
+      setNewCategory("")
+      return
+    }
+    update({ categories: [...shop.categories, "Footwear"] })
+    setNewCategory("")
+  }
+
   function removeCategory(cat: string) {
+    if (cat === "Footwear") {
+      toast.error("'Footwear' is the required primary category and cannot be removed.")
+      return
+    }
     update({ categories: shop.categories.filter((c) => c !== cat) })
   }
 
@@ -48,9 +72,22 @@ export function ShopSettingsPanel() {
           <h2 className="font-serif text-xl text-cream">Shop Settings</h2>
           <p className="text-sm text-muted-foreground">Configure categories, sizes, sorting, and pagination.</p>
         </div>
-        <Button onClick={() => saveToCloud('shopSettings', shop)} className="rounded-none bg-gold text-off-black hover:bg-cream">
-          <Save className="mr-2 size-4" />
-          Save Changes
+        <Button 
+          onClick={handleSave} 
+          disabled={isSaving}
+          className="rounded-none bg-gold text-off-black hover:bg-cream min-w-[140px]"
+        >
+          {isSaving ? (
+            <span className="flex items-center gap-2">
+              <div className="size-3 animate-spin rounded-full border-2 border-off-black border-t-transparent" />
+              Saving...
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Save className="size-4" />
+              Save Changes
+            </span>
+          )}
         </Button>
       </div>
 

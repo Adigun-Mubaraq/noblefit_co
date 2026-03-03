@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Upload, X } from 'lucide-react'
 import Image from 'next/image'
+import { toast } from 'sonner'
 
 interface ImageUploadProps {
   value: string
@@ -23,26 +24,26 @@ export function ImageUpload({ value, onChange }: ImageUploadProps) {
     const file = e.target.files[0]
     const fileExt = file.name.split('.').pop()
     const fileName = `${Math.random()}.${fileExt}`
-    const filePath = `public/${fileName}`
+    const filePath = fileName
 
     setUploading(true)
     const { error } = await supabase.storage.from('site-assets').upload(filePath, file)
     setUploading(false)
 
     if (error) {
-      alert('Error uploading file.')
+      toast.error('Error uploading file.')
       console.error(error)
       return
     }
 
-    const { data: { publicUrl } } = supabase.storage.from('site-assets').getPublicUrl(filePath)
-    onChange(publicUrl)
+    const { data } = supabase.storage.from('site-assets').getPublicUrl(filePath)
+    onChange(data.publicUrl)
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 w-full">
       {value ? (
-        <div className="relative h-32 w-full max-w-sm overflow-hidden border border-border">
+        <div className="relative h-64 w-full overflow-hidden border border-border">
           <Image src={value} alt="Uploaded image" fill className="object-cover" />
           <Button
             variant="destructive"
@@ -54,7 +55,7 @@ export function ImageUpload({ value, onChange }: ImageUploadProps) {
           </Button>
         </div>
       ) : (
-        <div className="relative flex h-32 w-full max-w-sm items-center justify-center rounded-md border-2 border-dashed border-border bg-off-black">
+        <div className="relative flex h-64 w-full items-center justify-center rounded-md border-2 border-dashed border-border bg-off-black">
           <Label htmlFor="image-upload" className="flex cursor-pointer flex-col items-center gap-2 text-muted-foreground">
             <Upload className="h-6 w-6" />
             <span>{uploading ? 'Uploading...' : 'Upload Image'}</span>

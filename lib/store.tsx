@@ -1,10 +1,11 @@
 "use client"
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
+import { toast } from "sonner"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export type BadgeType = "Best Seller" | "Limited" | "Only 3 Left" | "New Drop"
-export type Category = "Sneakers" | "Dress" | "Limited Drop"
+export type Category = "Footwear"
 
 export interface SizeStock {
   size: number
@@ -27,6 +28,7 @@ export interface Product {
   specs: string[]
   featured: boolean
   sortOrder: number
+  createdAt?: string
 }
 
 export interface HeroSettings {
@@ -76,6 +78,7 @@ export interface UrgencySettings {
   globalUrgencyMessage: string
   promoBadgeText: string
   promoBadgeColor: string
+  dispatchCutoffHour: number
 }
 
 export interface Testimonial {
@@ -147,6 +150,7 @@ export interface SiteStore {
   trust: TrustSettings
   footer: FooterSettings
   cart: CartItem[]
+  isLoading: boolean
 
   // Mutators
   setProducts: (products: Product[]) => void
@@ -178,7 +182,7 @@ const defaultProducts: Product[] = [
     id: "1",
     name: "The Sovereign",
     emotionalTagline: "Built for Command",
-    category: "Sneakers",
+    category: "Footwear",
     price: 89000,
     oldPrice: 125000,
     stockCount: 3,
@@ -202,7 +206,7 @@ const defaultProducts: Product[] = [
     id: "2",
     name: "The Patriarch",
     emotionalTagline: "Walk With Purpose",
-    category: "Dress",
+    category: "Footwear",
     price: 78000,
     oldPrice: 110000,
     stockCount: 5,
@@ -225,7 +229,7 @@ const defaultProducts: Product[] = [
     id: "3",
     name: "The Vanguard",
     emotionalTagline: "Define The Standard",
-    category: "Sneakers",
+    category: "Footwear",
     price: 95000,
     oldPrice: 140000,
     stockCount: 2,
@@ -248,7 +252,7 @@ const defaultProducts: Product[] = [
     id: "4",
     name: "The Monarch",
     emotionalTagline: "Rise Above The Noise",
-    category: "Limited Drop",
+    category: "Footwear",
     price: 115000,
     oldPrice: 165000,
     stockCount: 4,
@@ -273,7 +277,7 @@ const defaultProducts: Product[] = [
     id: "5",
     name: "The Chancellor",
     emotionalTagline: "Step Into Authority",
-    category: "Dress",
+    category: "Footwear",
     price: 105000,
     oldPrice: 150000,
     stockCount: 6,
@@ -297,7 +301,7 @@ const defaultProducts: Product[] = [
     id: "6",
     name: "The Sentinel",
     emotionalTagline: "Silence Is Power",
-    category: "Limited Drop",
+    category: "Footwear",
     price: 98000,
     oldPrice: 135000,
     stockCount: 3,
@@ -320,7 +324,7 @@ const defaultProducts: Product[] = [
     id: "7",
     name: "The Nomad",
     emotionalTagline: "Journey In Style",
-    category: "Sneakers",
+    category: "Footwear",
     price: 72000,
     oldPrice: 95000,
     stockCount: 8,
@@ -344,7 +348,7 @@ const defaultProducts: Product[] = [
     id: "8",
     name: "The Apex",
     emotionalTagline: "Reach The Peak",
-    category: "Sneakers",
+    category: "Footwear",
     price: 82000,
     oldPrice: 115000,
     stockCount: 5,
@@ -399,10 +403,10 @@ const defaultFeaturedDrop: FeaturedDropSettings = {
 }
 
 const defaultShop: ShopSettings = {
-  categories: ["Sneakers", "Dress", "Limited Drop"],
+  categories: ["Footwear"],
   sizeOptions: [40, 41, 42, 43, 44, 45, 46],
   defaultSort: "best-selling",
-  itemsPerPage: 8,
+  itemsPerPage: 12,
   filtersEnabled: true,
 }
 
@@ -412,6 +416,7 @@ const defaultUrgency: UrgencySettings = {
   globalUrgencyMessage: "Weekend Private Sale Ends In:",
   promoBadgeText: "SALE",
   promoBadgeColor: "#c8a97e",
+  dispatchCutoffHour: 16,
 }
 
 const defaultSocialProof: SocialProofSettings = {
@@ -497,6 +502,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [trust, setTrust] = useState<TrustSettings>(defaultTrust)
   const [footer, setFooter] = useState<FooterSettings>(defaultFooter)
   const [cart, setCart] = useState<CartItem[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
   // 1. GLOBAL HYDRATION: Fetch from Cloud on load
   useEffect(() => {
@@ -504,8 +510,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try {
         const res = await fetch('/api/store')
         const data = await res.json()
-        
-        if (data.products) setProducts(data.products)
+
+        const mappedProducts = data.products.map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          emotionalTagline: p.emotional_tagline,
+          category: p.category,
+          description: p.description,
+          price: p.price,
+          oldPrice: p.old_price,
+          stockCount: p.stock_count,
+          badgeType: p.badge_type,
+          images: p.images,
+          specs: p.specs,
+          sizes: p.sizes,
+          sizeStock: p.size_stock,
+          featured: p.featured,
+          sortOrder: p.sort_order,
+          createdAt: p.created_at,
+        }));
+
+        if (mappedProducts) setProducts(mappedProducts)
         if (data.hero) setHero(data.hero)
         if (data.brandStory) setBrandStory(data.brandStory)
         if (data.featuredDrop) setFeaturedDrop(data.featuredDrop)
@@ -517,6 +542,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (data.footer) setFooter(data.footer)
       } catch (e) {
         console.error("Failed to load global data from Cloud", e)
+      } finally {
+        setIsLoading(false)
       }
     }
     hydrate()
@@ -545,14 +572,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ type, data }),
       })
       if (res.ok) {
-        alert(`${type} updated globally!`)
+        const readableType = type.charAt(0).toUpperCase() + type.slice(1).replace(/([A-Z])/g, ' $1')
+        toast.success(`${readableType} updated successfully.`)
       } else {
         const err = await res.json()
-        alert(`Error: ${err.error || 'Failed to update'}`)
+        toast.error(`Update failed: ${err.error || 'Please try again later.'}`)
       }
     } catch (e) {
       console.error("Failed to save to Cloud", e)
-      alert("Network error occurred")
+      toast.error("Network error: Could not reach the server.")
     }
   }
 
@@ -602,6 +630,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     <StoreContext.Provider
       value={{
         products, hero, brandStory, featuredDrop, shop, urgency, socialProof, promo, trust, footer, cart,
+        isLoading,
         setProducts, updateProduct, addProduct, deleteProduct,
         setHero, setBrandStory, setFeaturedDrop, setShop, setUrgency, setSocialProof, setPromo, setTrust, setFooter,
         saveToCloud,

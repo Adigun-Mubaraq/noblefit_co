@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Image from "next/image"
 import { useStore } from "@/lib/store"
 import { ImageUpload } from "./image-upload"
@@ -12,9 +13,19 @@ import { Save } from "lucide-react"
 
 export function HeroPanel() {
   const { hero, setHero, saveToCloud } = useStore()
+  const [isSaving, setIsSaving] = useState(false)
 
   function update(data: Partial<typeof hero>) {
     setHero({ ...hero, ...data })
+  }
+
+  async function handleSave() {
+    setIsSaving(true)
+    try {
+      await saveToCloud('hero', hero)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -24,9 +35,22 @@ export function HeroPanel() {
           <h2 className="font-serif text-xl text-cream">Hero Section</h2>
           <p className="text-sm text-muted-foreground">Manage the hero banner, headline, CTAs, and urgency text.</p>
         </div>
-        <Button onClick={() => saveToCloud('hero', hero)} className="rounded-none bg-gold text-off-black hover:bg-cream">
-          <Save className="mr-2 size-4" />
-          Save Changes
+        <Button 
+          onClick={handleSave} 
+          disabled={isSaving}
+          className="rounded-none bg-gold text-off-black hover:bg-cream min-w-[140px]"
+        >
+          {isSaving ? (
+            <span className="flex items-center gap-2">
+              <div className="size-3 animate-spin rounded-full border-2 border-off-black border-t-transparent" />
+              Saving...
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Save className="size-4" />
+              Save Changes
+            </span>
+          )}
         </Button>
       </div>
 

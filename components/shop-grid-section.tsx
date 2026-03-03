@@ -13,19 +13,19 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-type SortOption = "best-selling" | "newest" | "price-low" | "price-high"
+type SortOption = "newest" | "price-low" | "price-high"
 
 export function ShopGridSection() {
   const { products, shop } = useStore()
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [search, setSearch] = useState("")
-  const [category, setCategory] = useState<string>("All")
-  const [sort, setSort] = useState<SortOption>((shop.defaultSort as SortOption) || "best-selling")
+  const [selectedBadge, setSelectedBadge] = useState<string>("All")
+  const [sort, setSort] = useState<SortOption>("newest")
   const [page, setPage] = useState(1)
 
   const filteredProducts = useMemo(() => {
-    let result = [...products].sort((a, b) => a.sortOrder - b.sortOrder)
+    let result = [...products]
 
     if (search) {
       const q = search.toLowerCase()
@@ -37,16 +37,14 @@ export function ShopGridSection() {
       )
     }
 
-    if (category !== "All") {
-      result = result.filter((p) => p.category === category)
+    if (selectedBadge !== "All") {
+      result = result.filter((p) => p.badgeType === selectedBadge)
     }
 
     switch (sort) {
-      case "best-selling":
-        result.sort((a, b) => (a.badgeType === "Best Seller" ? -1 : b.badgeType === "Best Seller" ? 1 : 0))
-        break
       case "newest":
-        result.sort((a, b) => (a.badgeType === "New Drop" ? -1 : b.badgeType === "New Drop" ? 1 : 0))
+        // Sort by created_at descending (newest first)
+        result.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
         break
       case "price-low":
         result.sort((a, b) => a.price - b.price)
@@ -57,9 +55,9 @@ export function ShopGridSection() {
     }
 
     return result
-  }, [products, search, category, sort])
+  }, [products, search, selectedBadge, sort])
 
-  const itemsPerPage = shop.itemsPerPage || 8
+  const itemsPerPage = shop.itemsPerPage || 12
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage)
   const paginatedProducts = filteredProducts.slice((page - 1) * itemsPerPage, page * itemsPerPage)
 
@@ -90,30 +88,32 @@ export function ShopGridSection() {
                 />
               </div>
 
-              <Select value={category} onValueChange={(v) => { setCategory(v); setPage(1) }}>
+              <Select value={selectedBadge} onValueChange={(v) => { setSelectedBadge(v); setPage(1) }}>
                 <SelectTrigger className="h-9 w-full rounded-none border-border bg-off-black text-cream sm:w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-none border-border bg-charcoal text-cream">
                   <SelectItem value="All">All Categories</SelectItem>
-                  {shop.categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                  ))}
+                  <SelectItem value="Best Seller">Best Seller</SelectItem>
+                  <SelectItem value="Limited">Limited</SelectItem>
+                  <SelectItem value="New Drop">New Drop</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            <Select value={sort} onValueChange={(v) => setSort(v as SortOption)}>
-              <SelectTrigger className="h-9 w-full rounded-none border-border bg-off-black text-cream sm:w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="rounded-none border-border bg-charcoal text-cream">
-                <SelectItem value="best-selling">Best Selling</SelectItem>
-                <SelectItem value="newest">Newest</SelectItem>
-                <SelectItem value="price-low">Price: Low to High</SelectItem>
-                <SelectItem value="price-high">Price: High to Low</SelectItem>
-              </SelectContent>
-            </Select>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-cream/40 uppercase tracking-widest whitespace-nowrap hidden sm:inline">Sort By</span>
+                <Select value={sort} onValueChange={(v) => setSort(v as SortOption)}>
+                  <SelectTrigger className="h-9 w-full rounded-none border-border bg-off-black text-cream sm:w-48">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-none border-border bg-charcoal text-cream">
+                    <SelectItem value="newest">Newest</SelectItem>
+                    <SelectItem value="price-low">Price: Low to High</SelectItem>
+                    <SelectItem value="price-high">Price: High to Low</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
           </div>
         )}
 

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { StoreProvider } from '@/lib/store'
+import { StoreHydrator } from '@/components/store-hydrator'
+import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
 const inter = Inter({
@@ -15,7 +17,7 @@ const playfair = Playfair_Display({
 })
 
 export const metadata: Metadata = {
-  title: 'LAGOS | Premium Men\'s Footwear',
+  title: 'NOBLEFIT_CO | Premium Men\'s Footwear',
   description: 'Luxury men\'s footwear crafted for presence. Limited drops. Nationwide delivery across Nigeria.',
   generator: 'v0.app',
   icons: {
@@ -50,8 +52,11 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased" suppressHydrationWarning>
         <StoreProvider>
-          {children}
+          <StoreHydrator>
+            {children}
+          </StoreHydrator>
         </StoreProvider>
+        <Toaster />
         <Analytics />
       </body>
     </html>

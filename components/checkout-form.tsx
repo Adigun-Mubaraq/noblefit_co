@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ChevronLeft, ArrowRight, ShieldCheck, Zap } from "lucide-react"
 import { useState } from "react"
+import { toast } from "sonner"
 
 interface CheckoutFormProps {
   onBack: () => void
@@ -37,7 +38,7 @@ export function CheckoutForm({ onBack }: CheckoutFormProps) {
     
     setTimeout(() => {
       setLoading(false)
-      alert("Payment Successful! Thank you for your order. We will contact you via WhatsApp shortly.")
+      toast.success("Payment Successful! Thank you for your order. We will contact you via WhatsApp shortly.")
       clearCart()
       window.location.reload()
     }, 2000)

@@ -1,23 +1,33 @@
 "use client"
 
 import { useState } from "react"
-import { useStore, type Testimonial } from "@/lib/store"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Textarea } from "@/components/ui/textarea"
+import { useStore, type Testimonial } from "@/lib/store"
 import { Star, Plus, Pencil, Trash2, Save } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 export function SocialProofPanel() {
   const { socialProof, setSocialProof, saveToCloud } = useStore()
   const [editTest, setEditTest] = useState<Testimonial | null>(null)
   const [isNewTest, setIsNewTest] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
 
   function update(data: Partial<typeof socialProof>) {
     setSocialProof({ ...socialProof, ...data })
+  }
+
+  async function handleSave() {
+    setIsSaving(true)
+    try {
+      await saveToCloud('socialProof', socialProof)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   function updateCounter(idx: number, data: Partial<{ label: string; value: string }>) {
@@ -58,9 +68,22 @@ export function SocialProofPanel() {
           <h2 className="font-serif text-xl text-cream">Social Proof & Testimonials</h2>
           <p className="text-sm text-muted-foreground">Manage testimonials, counters, and section visibility.</p>
         </div>
-        <Button onClick={() => saveToCloud('socialProof', socialProof)} className="rounded-none bg-gold text-off-black hover:bg-cream">
-          <Save className="mr-2 size-4" />
-          Save Changes
+        <Button 
+          onClick={handleSave} 
+          disabled={isSaving}
+          className="rounded-none bg-gold text-off-black hover:bg-cream min-w-[140px]"
+        >
+          {isSaving ? (
+            <span className="flex items-center gap-2">
+              <div className="size-3 animate-spin rounded-full border-2 border-off-black border-t-transparent" />
+              Saving...
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Save className="size-4" />
+              Save Changes
+            </span>
+          )}
         </Button>
       </div>
 

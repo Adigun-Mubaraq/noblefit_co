@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useStore } from "@/lib/store"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -9,9 +10,19 @@ import { Save } from "lucide-react"
 
 export function PromoPanel() {
   const { promo, setPromo, saveToCloud } = useStore()
+  const [isSaving, setIsSaving] = useState(false)
 
   function update(data: Partial<typeof promo>) {
     setPromo({ ...promo, ...data })
+  }
+
+  async function handleSave() {
+    setIsSaving(true)
+    try {
+      await saveToCloud('promo', promo)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -21,9 +32,22 @@ export function PromoPanel() {
           <h2 className="font-serif text-xl text-cream">Pricing & Promotions</h2>
           <p className="text-sm text-muted-foreground">Manage promo banners, countdowns, and CTA buttons.</p>
         </div>
-        <Button onClick={() => saveToCloud('promo', promo)} className="rounded-none bg-gold text-off-black hover:bg-cream">
-          <Save className="mr-2 size-4" />
-          Save Changes
+        <Button 
+          onClick={handleSave} 
+          disabled={isSaving}
+          className="rounded-none bg-gold text-off-black hover:bg-cream min-w-[140px]"
+        >
+          {isSaving ? (
+            <span className="flex items-center gap-2">
+              <div className="size-3 animate-spin rounded-full border-2 border-off-black border-t-transparent" />
+              Saving...
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Save className="size-4" />
+              Save Changes
+            </span>
+          )}
         </Button>
       </div>
 

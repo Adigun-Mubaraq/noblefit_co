@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Image from "next/image"
 import { useStore, type BrandHighlight } from "@/lib/store"
 import { Input } from "@/components/ui/input"
@@ -11,9 +12,19 @@ import { ImageUpload } from "./image-upload"
 
 export function BrandStoryPanel() {
   const { brandStory, setBrandStory, saveToCloud } = useStore()
+  const [isSaving, setIsSaving] = useState(false)
 
   function update(data: Partial<typeof brandStory>) {
     setBrandStory({ ...brandStory, ...data })
+  }
+
+  async function handleSave() {
+    setIsSaving(true)
+    try {
+      await saveToCloud('brandStory', brandStory)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   function updateHighlight(idx: number, data: Partial<BrandHighlight>) {
@@ -28,9 +39,22 @@ export function BrandStoryPanel() {
           <h2 className="font-serif text-xl text-cream">Brand Story</h2>
           <p className="text-sm text-muted-foreground">Edit the brand narrative and lifestyle imagery.</p>
         </div>
-        <Button onClick={() => saveToCloud('brandStory', brandStory)} className="rounded-none bg-gold text-off-black hover:bg-cream">
-          <Save className="mr-2 size-4" />
-          Save Changes
+        <Button 
+          onClick={handleSave} 
+          disabled={isSaving}
+          className="rounded-none bg-gold text-off-black hover:bg-cream min-w-[140px]"
+        >
+          {isSaving ? (
+            <span className="flex items-center gap-2">
+              <div className="size-3 animate-spin rounded-full border-2 border-off-black border-t-transparent" />
+              Saving...
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Save className="size-4" />
+              Save Changes
+            </span>
+          )}
         </Button>
       </div>
 

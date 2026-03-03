@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useStore } from "@/lib/store"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -9,9 +10,19 @@ import { Save } from "lucide-react"
 
 export function FooterPanel() {
   const { footer, setFooter, saveToCloud } = useStore()
+  const [isSaving, setIsSaving] = useState(false)
 
   function update(data: Partial<typeof footer>) {
     setFooter({ ...footer, ...data })
+  }
+
+  async function handleSave() {
+    setIsSaving(true)
+    try {
+      await saveToCloud('footer', footer)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   function updateLink(idx: number, data: Partial<{ label: string; href: string }>) {
@@ -26,9 +37,22 @@ export function FooterPanel() {
           <h2 className="font-serif text-xl text-cream">Footer & Content</h2>
           <p className="text-sm text-muted-foreground">Edit footer text, links, and contact details.</p>
         </div>
-        <Button onClick={() => saveToCloud('footer', footer)} className="rounded-none bg-gold text-off-black hover:bg-cream">
-          <Save className="mr-2 size-4" />
-          Save Changes
+        <Button 
+          onClick={handleSave} 
+          disabled={isSaving}
+          className="rounded-none bg-gold text-off-black hover:bg-cream min-w-[140px]"
+        >
+          {isSaving ? (
+            <span className="flex items-center gap-2">
+              <div className="size-3 animate-spin rounded-full border-2 border-off-black border-t-transparent" />
+              Saving...
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Save className="size-4" />
+              Save Changes
+            </span>
+          )}
         </Button>
       </div>
 

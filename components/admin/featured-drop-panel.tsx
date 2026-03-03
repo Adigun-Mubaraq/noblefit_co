@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useStore } from "@/lib/store"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -8,18 +9,44 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Save } from "lucide-react"
+import { toast } from "sonner"
 
 export function FeaturedDropPanel() {
   const { featuredDrop, setFeaturedDrop, products, saveToCloud } = useStore()
+  const [isSaving, setIsSaving] = useState(false)
 
   function update(data: Partial<typeof featuredDrop>) {
     setFeaturedDrop({ ...featuredDrop, ...data })
   }
 
+  async function handleSave() {
+    setIsSaving(true)
+    const cleanedSettings = {
+      ...featuredDrop,
+      featuredProductIds: validFeaturedIds
+    }
+    try {
+      await saveToCloud('featuredDrop', cleanedSettings)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const validFeaturedIds = featuredDrop.featuredProductIds.filter(id => 
+    products.some(p => p.id === id)
+  )
+
   function toggleProduct(id: string) {
-    const ids = featuredDrop.featuredProductIds.includes(id)
-      ? featuredDrop.featuredProductIds.filter((pid) => pid !== id)
-      : [...featuredDrop.featuredProductIds, id]
+    const isSelected = validFeaturedIds.includes(id)
+    
+    if (!isSelected && validFeaturedIds.length >= 4) {
+      toast.error("You can only select up to 4 featured products.")
+      return
+    }
+
+    const ids = isSelected
+      ? validFeaturedIds.filter((pid) => pid !== id)
+      : [...validFeaturedIds, id]
     update({ featuredProductIds: ids })
   }
 
@@ -30,9 +57,22 @@ export function FeaturedDropPanel() {
           <h2 className="font-serif text-xl text-cream">Featured Drop</h2>
           <p className="text-sm text-muted-foreground">Select featured products and configure the countdown timer.</p>
         </div>
-        <Button onClick={() => saveToCloud('featuredDrop', featuredDrop)} className="rounded-none bg-gold text-off-black hover:bg-cream">
-          <Save className="mr-2 size-4" />
-          Save Changes
+        <Button 
+          onClick={handleSave} 
+          disabled={isSaving}
+          className="rounded-none bg-gold text-off-black hover:bg-cream min-w-[140px]"
+        >
+          {isSaving ? (
+            <span className="flex items-center gap-2">
+              <div className="size-3 animate-spin rounded-full border-2 border-off-black border-t-transparent" />
+              Saving...
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Save className="size-4" />
+              Save Changes
+            </span>
+          )}
         </Button>
       </div>
 
@@ -65,21 +105,34 @@ export function FeaturedDropPanel() {
         <div>
           <Label className="text-xs text-cream/60 uppercase tracking-wider mb-3 block">Select Featured Products</Label>
           <div className="flex flex-col gap-2">
-            {products.map((p) => (
-              <label key={p.id} className="flex items-center gap-3 border border-border p-3 cursor-pointer hover:bg-secondary/30 transition-colors">
-                <Checkbox
-                  checked={featuredDrop.featuredProductIds.includes(p.id)}
-                  onCheckedChange={() => toggleProduct(p.id)}
-                />
-                <span className="flex-1 text-sm text-cream">{p.name}</span>
-                <Badge variant="outline" className="rounded-none text-[10px] border-gold/30 text-gold">
-                  {p.badgeType}
-                </Badge>
-                <span className="text-xs text-muted-foreground">{p.category}</span>
-              </label>
-            ))}
+            {products.map((p) => {
+              const isSelected = validFeaturedIds.includes(p.id)
+              const isDisabled = !isSelected && validFeaturedIds.length >= 4
+
+              return (
+                <label 
+                  key={p.id} 
+                  className={`flex items-center gap-3 border border-border p-3 transition-colors ${
+                    isDisabled ? "opacity-50 cursor-not-allowed bg-black/10" : "cursor-pointer hover:bg-secondary/30"
+                  }`}
+                >
+                  <Checkbox
+                    checked={isSelected}
+                    onCheckedChange={() => toggleProduct(p.id)}
+                    disabled={isDisabled}
+                  />
+                  <span className="flex-1 text-sm text-cream">{p.name}</span>
+                  <Badge variant="outline" className="rounded-none text-[10px] border-gold/30 text-gold">
+                    {p.badgeType}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">{p.category}</span>
+                </label>
+              )
+            })}
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">{featuredDrop.featuredProductIds.length} products selected</p>
+          <p className={`mt-2 text-xs ${validFeaturedIds.length >= 4 ? "text-gold font-bold" : "text-muted-foreground"}`}>
+            {validFeaturedIds.length} / 4 products selected
+          </p>
         </div>
       </div>
     </div>

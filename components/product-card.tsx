@@ -37,7 +37,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
-        <div className="absolute top-3 left-3">
+        <div className="absolute top-3 left-3 flex flex-col gap-2">
           <Badge className={`rounded-none text-[10px] tracking-wider uppercase ${getBadgeClasses(product.badgeType)}`}>
             {product.badgeType}
           </Badge>
@@ -66,17 +66,9 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           )}
         </div>
         {product.stockCount <= urgency.stockWarningThreshold && (
-          <p className="mt-1 text-xs text-red-400">
+          <p className="mt-1 text-xs text-red-400 font-medium">
             Only {product.stockCount} pairs left
           </p>
-        )}
-        {urgency.showStockProgressBar && product.stockCount <= urgency.stockWarningThreshold && (
-          <div className="mt-2 h-1 w-full bg-secondary">
-            <div
-              className="h-full bg-red-500 transition-all"
-              style={{ width: `${Math.max(5, (product.stockCount / urgency.stockWarningThreshold) * 100)}%` }}
-            />
-          </div>
         )}
       </div>
     </div>

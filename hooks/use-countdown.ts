@@ -8,35 +8,41 @@ interface CountdownTime {
   seconds: number
 }
 
-export function useCountdown(targetHours = 47): CountdownTime {
+export function useCountdown(targetHour = 16): CountdownTime {
   const [timeLeft, setTimeLeft] = useState<CountdownTime>({
-    hours: targetHours,
-    minutes: 23,
-    seconds: 45,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
   })
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        let { hours, minutes, seconds } = prev
-        seconds -= 1
-        if (seconds < 0) {
-          seconds = 59
-          minutes -= 1
-        }
-        if (minutes < 0) {
-          minutes = 59
-          hours -= 1
-        }
-        if (hours < 0) {
-          return { hours: targetHours, minutes: 59, seconds: 59 }
-        }
-        return { hours, minutes, seconds }
-      })
-    }, 1000)
+    function calculateTimeLeft() {
+      const now = new Date()
+      const target = new Date()
+      
+      target.setHours(targetHour, 0, 0, 0)
+      
+      // If the target hour has already passed today, target the same hour tomorrow
+      if (now.getTime() > target.getTime()) {
+        target.setDate(target.getDate() + 1)
+      }
+      
+      const difference = target.getTime() - now.getTime()
+      
+      if (difference > 0) {
+        setTimeLeft({
+          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((difference / 1000 / 60) % 60),
+          seconds: Math.floor((difference / 1000) % 60),
+        })
+      }
+    }
+
+    calculateTimeLeft() // Run immediately on mount
+    const timer = setInterval(calculateTimeLeft, 1000)
 
     return () => clearInterval(timer)
-  }, [targetHours])
+  }, [targetHour])
 
   return timeLeft
 }

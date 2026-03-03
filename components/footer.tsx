@@ -13,7 +13,7 @@ export function Footer() {
           {/* Logo + tagline */}
           <div>
             <h2 className="font-serif text-2xl tracking-wider text-cream">
-              LAGOS
+              NOBLEFIT_CO
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-cream/40">
               {footer.tagline}
@@ -60,7 +60,7 @@ export function Footer() {
 
         <div className="mt-12 border-t border-border pt-8">
           <p className="text-center text-xs text-cream/30">
-            &copy; {new Date().getFullYear()} LAGOS. All rights reserved. Premium footwear crafted with pride.
+            &copy; {new Date().getFullYear()} NOBLEFIT_CO. All rights reserved. Premium footwear crafted with pride.
           </p>
         </div>
       </div>
