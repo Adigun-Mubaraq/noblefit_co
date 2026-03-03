@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { useStore } from "@/lib/store"
+import { ImageUpload } from "./image-upload"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Save } from "lucide-react"
 
 export function HeroPanel() {
-  const { hero, setHero, saveToStorage } = useStore()
+  const { hero, setHero, saveToCloud } = useStore()
 
   function update(data: Partial<typeof hero>) {
     setHero({ ...hero, ...data })
@@ -23,7 +24,7 @@ export function HeroPanel() {
           <h2 className="font-serif text-xl text-cream">Hero Section</h2>
           <p className="text-sm text-muted-foreground">Manage the hero banner, headline, CTAs, and urgency text.</p>
         </div>
-        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+        <Button onClick={() => saveToCloud('hero', hero)} className="rounded-none bg-gold text-off-black hover:bg-cream">
           <Save className="mr-2 size-4" />
           Save Changes
         </Button>
@@ -31,13 +32,8 @@ export function HeroPanel() {
 
       <div className="mt-6 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs text-cream/60 uppercase tracking-wider">Background Image URL</Label>
-          <Input value={hero.backgroundImage} onChange={(e) => update({ backgroundImage: e.target.value })} className="rounded-none border-border bg-off-black text-cream" />
-          {hero.backgroundImage && (
-            <div className="relative mt-2 h-32 w-full overflow-hidden border border-border">
-              <Image src={hero.backgroundImage} alt="Hero preview" fill className="object-cover" />
-            </div>
-          )}
+          <Label className="text-xs text-cream/60 uppercase tracking-wider">Background Image</Label>
+          <ImageUpload value={hero.backgroundImage} onChange={(src) => update({ backgroundImage: src })} />
         </div>
 
         <div className="flex flex-col gap-1.5">

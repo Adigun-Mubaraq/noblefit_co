@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Star, Plus, Pencil, Trash2, Save } from "lucide-react"
 
 export function SocialProofPanel() {
-  const { socialProof, setSocialProof, saveToStorage } = useStore()
+  const { socialProof, setSocialProof, saveToCloud } = useStore()
   const [editTest, setEditTest] = useState<Testimonial | null>(null)
   const [isNewTest, setIsNewTest] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -58,7 +58,7 @@ export function SocialProofPanel() {
           <h2 className="font-serif text-xl text-cream">Social Proof & Testimonials</h2>
           <p className="text-sm text-muted-foreground">Manage testimonials, counters, and section visibility.</p>
         </div>
-        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+        <Button onClick={() => saveToCloud('socialProof', socialProof)} className="rounded-none bg-gold text-off-black hover:bg-cream">
           <Save className="mr-2 size-4" />
           Save Changes
         </Button>

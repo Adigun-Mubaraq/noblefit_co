@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Save } from "lucide-react"
 
 export function UrgencyPanel() {
-  const { urgency, setUrgency, saveToStorage } = useStore()
+  const { urgency, setUrgency, saveToCloud } = useStore()
 
   function update(data: Partial<typeof urgency>) {
     setUrgency({ ...urgency, ...data })
@@ -21,7 +21,7 @@ export function UrgencyPanel() {
           <h2 className="font-serif text-xl text-cream">Urgency & Scarcity</h2>
           <p className="text-sm text-muted-foreground">Control stock warnings, badges, and urgency messaging across the site.</p>
         </div>
-        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+        <Button onClick={() => saveToCloud('urgency', urgency)} className="rounded-none bg-gold text-off-black hover:bg-cream">
           <Save className="mr-2 size-4" />
           Save Changes
         </Button>

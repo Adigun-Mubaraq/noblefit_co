@@ -10,7 +10,7 @@ import { Plus, X, Save } from "lucide-react"
 import { useState } from "react"
 
 export function ShopSettingsPanel() {
-  const { shop, setShop, saveToStorage } = useStore()
+  const { shop, setShop, saveToCloud } = useStore()
   const [newCategory, setNewCategory] = useState("")
   const [newSize, setNewSize] = useState("")
 
@@ -48,7 +48,7 @@ export function ShopSettingsPanel() {
           <h2 className="font-serif text-xl text-cream">Shop Settings</h2>
           <p className="text-sm text-muted-foreground">Configure categories, sizes, sorting, and pagination.</p>
         </div>
-        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+        <Button onClick={() => saveToCloud('shopSettings', shop)} className="rounded-none bg-gold text-off-black hover:bg-cream">
           <Save className="mr-2 size-4" />
           Save Changes
         </Button>

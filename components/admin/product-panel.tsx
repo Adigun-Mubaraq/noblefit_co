@@ -120,7 +120,7 @@ export function ProductPanel() {
           <p className="text-sm text-muted-foreground">{store.products.length} products total</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button onClick={store.saveToStorage} variant="outline" className="rounded-none border-border text-cream hover:bg-secondary">
+          <Button onClick={() => store.saveToCloud('products', store.products)} variant="outline" className="rounded-none border-border text-cream hover:bg-secondary">
             <Save className="mr-2 size-4" />
             Save All
           </Button>

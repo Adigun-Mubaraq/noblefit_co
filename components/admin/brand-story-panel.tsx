@@ -7,9 +7,10 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { Save } from "lucide-react"
+import { ImageUpload } from "./image-upload"
 
 export function BrandStoryPanel() {
-  const { brandStory, setBrandStory, saveToStorage } = useStore()
+  const { brandStory, setBrandStory, saveToCloud } = useStore()
 
   function update(data: Partial<typeof brandStory>) {
     setBrandStory({ ...brandStory, ...data })
@@ -27,7 +28,7 @@ export function BrandStoryPanel() {
           <h2 className="font-serif text-xl text-cream">Brand Story</h2>
           <p className="text-sm text-muted-foreground">Edit the brand narrative and lifestyle imagery.</p>
         </div>
-        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+        <Button onClick={() => saveToCloud('brandStory', brandStory)} className="rounded-none bg-gold text-off-black hover:bg-cream">
           <Save className="mr-2 size-4" />
           Save Changes
         </Button>
@@ -45,13 +46,8 @@ export function BrandStoryPanel() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs text-cream/60 uppercase tracking-wider">Lifestyle Image URL</Label>
-          <Input value={brandStory.lifestyleImage} onChange={(e) => update({ lifestyleImage: e.target.value })} className="rounded-none border-border bg-off-black text-cream" />
-          {brandStory.lifestyleImage && (
-            <div className="relative mt-2 h-32 w-48 overflow-hidden border border-border">
-              <Image src={brandStory.lifestyleImage} alt="Lifestyle preview" fill className="object-cover" />
-            </div>
-          )}
+          <Label className="text-xs text-cream/60 uppercase tracking-wider">Lifestyle Image</Label>
+          <ImageUpload value={brandStory.lifestyleImage} onChange={(src) => update({ lifestyleImage: src })} />
         </div>
 
         <div>

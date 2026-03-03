@@ -151,7 +151,7 @@ export interface SiteStore {
   setPromo: (settings: PromoSettings) => void
   setTrust: (settings: TrustSettings) => void
   setFooter: (settings: FooterSettings) => void
-  saveToStorage: () => void
+  saveToCloud: (type: string, data: any) => Promise<void>
 }
 
 // ─── Default Data ────────────────────────────────────────────────────────────
@@ -468,8 +468,6 @@ const defaultFooter: FooterSettings = {
 // ─── Context ─────────────────────────────────────────────────────────────────
 const StoreContext = createContext<SiteStore | null>(null)
 
-const STORAGE_KEY = "lagos_site_store"
-
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(defaultProducts)
   const [hero, setHero] = useState<HeroSettings>(defaultHero)
@@ -482,12 +480,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [trust, setTrust] = useState<TrustSettings>(defaultTrust)
   const [footer, setFooter] = useState<FooterSettings>(defaultFooter)
 
-  // Load from localStorage on mount
+  // 1. GLOBAL HYDRATION: Fetch from Cloud on load
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) {
+    async function hydrate() {
       try {
-        const data = JSON.parse(saved)
+        const res = await fetch('/api/store')
+        const data = await res.json()
+        
         if (data.products) setProducts(data.products)
         if (data.hero) setHero(data.hero)
         if (data.brandStory) setBrandStory(data.brandStory)
@@ -499,16 +498,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (data.trust) setTrust(data.trust)
         if (data.footer) setFooter(data.footer)
       } catch (e) {
-        console.error("Failed to load store from localStorage", e)
+        console.error("Failed to load global data from Cloud", e)
       }
     }
+    hydrate()
   }, [])
 
-  function saveToStorage() {
-    const data = {
-      products, hero, brandStory, featuredDrop, shop, urgency, socialProof, promo, trust, footer
+  // 2. GLOBAL SAVE: Send to API
+  async function saveToCloud(type: string, data: any) {
+    try {
+      const res = await fetch('/api/store', {
+        method: 'POST',
+        body: JSON.stringify({ type, data }),
+      })
+      if (res.ok) {
+        alert(`${type} updated globally!`)
+      } else {
+        const err = await res.json()
+        alert(`Error: ${err.error || 'Failed to update'}`)
+      }
+    } catch (e) {
+      console.error("Failed to save to Cloud", e)
+      alert("Network error occurred")
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   }
 
   function updateProduct(id: string, data: Partial<Product>) {
@@ -529,7 +541,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         products, hero, brandStory, featuredDrop, shop, urgency, socialProof, promo, trust, footer,
         setProducts, updateProduct, addProduct, deleteProduct,
         setHero, setBrandStory, setFeaturedDrop, setShop, setUrgency, setSocialProof, setPromo, setTrust, setFooter,
-        saveToStorage,
+        saveToCloud,
       }}
     >
       {children}

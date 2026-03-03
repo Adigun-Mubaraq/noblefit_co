@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Save } from "lucide-react"
 
 export function PromoPanel() {
-  const { promo, setPromo, saveToStorage } = useStore()
+  const { promo, setPromo, saveToCloud } = useStore()
 
   function update(data: Partial<typeof promo>) {
     setPromo({ ...promo, ...data })
@@ -21,7 +21,7 @@ export function PromoPanel() {
           <h2 className="font-serif text-xl text-cream">Pricing & Promotions</h2>
           <p className="text-sm text-muted-foreground">Manage promo banners, countdowns, and CTA buttons.</p>
         </div>
-        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+        <Button onClick={() => saveToCloud('promo', promo)} className="rounded-none bg-gold text-off-black hover:bg-cream">
           <Save className="mr-2 size-4" />
           Save Changes
         </Button>

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Save } from "lucide-react"
 
 export function FooterPanel() {
-  const { footer, setFooter, saveToStorage } = useStore()
+  const { footer, setFooter, saveToCloud } = useStore()
 
   function update(data: Partial<typeof footer>) {
     setFooter({ ...footer, ...data })
@@ -26,7 +26,7 @@ export function FooterPanel() {
           <h2 className="font-serif text-xl text-cream">Footer & Content</h2>
           <p className="text-sm text-muted-foreground">Edit footer text, links, and contact details.</p>
         </div>
-        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+        <Button onClick={() => saveToCloud('footer', footer)} className="rounded-none bg-gold text-off-black hover:bg-cream">
           <Save className="mr-2 size-4" />
           Save Changes
         </Button>

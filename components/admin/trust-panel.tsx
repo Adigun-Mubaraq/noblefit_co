@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Save } from "lucide-react"
 
 export function TrustPanel() {
-  const { trust, setTrust, saveToStorage } = useStore()
+  const { trust, setTrust, saveToCloud } = useStore()
 
   function update(data: Partial<typeof trust>) {
     setTrust({ ...trust, ...data })
@@ -26,7 +26,7 @@ export function TrustPanel() {
           <h2 className="font-serif text-xl text-cream">Trust & Guarantee</h2>
           <p className="text-sm text-muted-foreground">Edit guarantee statements and toggle visibility.</p>
         </div>
-        <Button onClick={saveToStorage} className="rounded-none bg-gold text-off-black hover:bg-cream">
+        <Button onClick={() => saveToCloud('trust', trust)} className="rounded-none bg-gold text-off-black hover:bg-cream">
           <Save className="mr-2 size-4" />
           Save Changes
         </Button>
